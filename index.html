@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="PINT FC">
+<meta name="theme-color" content="#0A0A08">
+<meta name="description" content="Princeton International Football Club — Official App">
+<title>PINT FC — Princeton International Football Club</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:wght@400;500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+:root{
+  --gold:#C8922A;--gold-bright:#E5A93A;--gold-dim:#7A5518;
+  --mint:#C8E6C0;--mint-dim:#8AAE84;
+  --dark:#0A0A08;--dark2:#111109;--card:#161610;--card2:#1C1C14;
+  --border:rgba(200,146,42,0.22);--border-mint:rgba(200,230,192,0.15);
+  --text:#EDE8D8;--muted:#857C60;
+}
+html,body{height:100%;overflow:hidden;}
+body{background:var(--dark);font-family:'Barlow',sans-serif;color:var(--text);display:flex;flex-direction:column;max-width:480px;margin:0 auto;position:relative;}
+
+/* HEADER */
+.app-header{background:linear-gradient(170deg,#1a1708 0%,#0A0A08 70%);padding:env(safe-area-inset-top,16px) 1.25rem 0.9rem;padding-top:calc(env(safe-area-inset-top,0px) + 16px);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-shrink:0;position:relative;}
+.app-header::after{content:'';position:absolute;bottom:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent);opacity:.4;}
+.logo-wrap{display:flex;align-items:center;gap:10px;}
+.logo-img{width:48px;height:48px;border-radius:50%;overflow:hidden;border:1.5px solid var(--gold);flex-shrink:0;}
+.logo-img img{width:100%;height:100%;object-fit:cover;}
+.logo-text{font-family:'Bebas Neue',sans-serif;font-size:24px;color:var(--gold-bright);letter-spacing:2px;line-height:1;}
+.logo-sub{font-family:'Barlow Condensed',sans-serif;font-size:8.5px;color:var(--mint-dim);letter-spacing:2px;text-transform:uppercase;margin-top:2px;}
+.notif-btn{width:36px;height:36px;background:var(--card);border-radius:10px;border:1px solid var(--border);display:flex;align-items:center;justify-content:center;cursor:pointer;position:relative;}
+.notif-dot{width:7px;height:7px;background:var(--gold-bright);border-radius:50%;position:absolute;top:7px;right:7px;}
+
+/* SCROLL */
+.scroll-area{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;}
+.scroll-area::-webkit-scrollbar{width:0;}
+
+/* PAGES */
+.page{display:none;}.page.active{display:block;}
+
+/* BOTTOM NAV */
+.bottom-nav{background:rgba(10,10,8,0.97);border-top:1px solid var(--border);display:flex;padding:0.55rem 0;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 0.35rem);flex-shrink:0;}
+.nav-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;padding:4px 0;}
+.nav-icon{width:22px;height:22px;display:flex;align-items:center;justify-content:center;}
+.nav-label{font-family:'Barlow Condensed';font-size:9px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);}
+.nav-item.active .nav-label{color:var(--gold-bright);}
+
+/* TYPOGRAPHY */
+.section-line{display:flex;align-items:center;gap:8px;padding:.85rem 1.25rem .4rem;}
+.section-line-title{font-family:'Bebas Neue';font-size:18px;letter-spacing:2px;color:var(--mint);white-space:nowrap;}
+.section-line-bar{flex:1;height:1px;background:linear-gradient(90deg,var(--border),transparent);}
+
+/* SEASON STRIP */
+.stats-strip{display:flex;gap:8px;padding:0 1.25rem .75rem;}
+.strip-card{flex:1;background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:.7rem .5rem;text-align:center;}
+.strip-val{font-family:'Bebas Neue';font-size:22px;color:var(--gold-bright);}
+.strip-lbl{font-family:'Barlow Condensed';font-size:9px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;}
+
+/* NEXT MATCH */
+.next-match{margin:1rem 1.25rem;background:var(--card2);border-radius:16px;border:1px solid var(--border);overflow:hidden;}
+.match-header{background:linear-gradient(90deg,#221c08,#1a160a);border-bottom:1px solid var(--border);padding:.55rem 1rem;display:flex;align-items:center;justify-content:space-between;}
+.match-label{font-family:'Barlow Condensed';font-size:10px;color:var(--gold);letter-spacing:2px;text-transform:uppercase;}
+.match-date{font-size:10px;color:var(--muted);}
+.match-body{padding:1rem;display:flex;align-items:center;justify-content:space-around;}
+.match-team{display:flex;flex-direction:column;align-items:center;gap:8px;}
+.team-crest{width:54px;height:54px;border-radius:50%;border:1.5px solid var(--border);overflow:hidden;}
+.team-crest img{width:100%;height:100%;object-fit:cover;}
+.team-crest-alt{width:54px;height:54px;border-radius:50%;background:var(--card);border:1.5px solid var(--border);display:flex;align-items:center;justify-content:center;font-family:'Bebas Neue';font-size:13px;color:var(--muted);}
+.team-name{font-size:11px;font-weight:600;letter-spacing:.5px;}
+.vs-badge{background:var(--dark);border:1px solid var(--border);border-radius:8px;padding:5px 12px;font-family:'Bebas Neue';font-size:22px;color:var(--gold-bright);letter-spacing:2px;}
+.match-footer{padding:.75rem 1rem;border-top:1px solid var(--border);display:flex;gap:8px;}
+.btn-attend{flex:1;padding:10px;background:var(--gold);color:#0A0A08;border:none;border-radius:9px;font-family:'Barlow Condensed';font-size:13px;font-weight:700;letter-spacing:1px;cursor:pointer;}
+.btn-miss{flex:1;padding:10px;background:transparent;color:var(--muted);border:1px solid var(--border);border-radius:9px;font-family:'Barlow Condensed';font-size:13px;cursor:pointer;}
+
+/* RESULTS */
+.result-card{margin:0 1.25rem .75rem;background:var(--card);border-radius:12px;border:1px solid var(--border);padding:.8rem 1rem;display:flex;align-items:center;justify-content:space-between;}
+.result-teams{font-size:13px;font-weight:500;}
+.result-meta{margin-top:3px;display:flex;gap:6px;align-items:center;}
+.result-score{font-family:'Bebas Neue';font-size:26px;color:var(--gold-bright);letter-spacing:3px;}
+.badge-win{background:rgba(200,146,42,.15);color:var(--gold-bright);font-family:'Barlow Condensed';font-size:9px;font-weight:700;letter-spacing:1.5px;padding:2px 6px;border-radius:4px;border:1px solid rgba(200,146,42,.3);}
+.badge-draw{background:rgba(200,230,192,.1);color:var(--mint);font-family:'Barlow Condensed';font-size:9px;font-weight:700;letter-spacing:1.5px;padding:2px 6px;border-radius:4px;border:1px solid var(--border-mint);}
+.badge-loss{background:rgba(180,60,60,.12);color:#e57373;font-family:'Barlow Condensed';font-size:9px;font-weight:700;letter-spacing:1.5px;padding:2px 6px;border-radius:4px;}
+.meta-date{font-size:10px;color:var(--muted);}
+
+/* MOTM */
+.motm-section{margin:0 1.25rem 1rem;background:var(--card2);border-radius:16px;border:1px solid var(--border);overflow:hidden;}
+.motm-header{background:linear-gradient(90deg,rgba(200,146,42,.2),transparent);padding:.55rem 1rem;font-family:'Barlow Condensed';font-size:11px;font-weight:700;letter-spacing:2.5px;text-transform:uppercase;color:var(--gold);border-bottom:1px solid var(--border);}
+.motm-players{display:flex;gap:12px;padding:.85rem 1rem;overflow-x:auto;scrollbar-width:none;}
+.motm-players::-webkit-scrollbar{display:none;}
+.motm-player{flex-shrink:0;display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer;}
+.motm-avatar{width:56px;height:56px;border-radius:50%;background:var(--card);border:2px solid var(--border);display:flex;align-items:center;justify-content:center;font-family:'Bebas Neue';font-size:18px;color:var(--muted);transition:all .2s;position:relative;}
+.motm-avatar.voted{border-color:var(--gold-bright);color:var(--gold-bright);box-shadow:0 0 16px rgba(200,146,42,.3);}
+.motm-votes{position:absolute;bottom:-2px;right:-2px;background:var(--gold);color:#0A0A08;font-size:9px;font-weight:700;border-radius:8px;padding:1px 5px;font-family:'Barlow Condensed';}
+.motm-name{font-size:10px;color:var(--muted);text-align:center;font-family:'Barlow Condensed';letter-spacing:.5px;}
+
+/* SCHEDULE */
+.tab-bar{display:flex;overflow-x:auto;scrollbar-width:none;padding:0 1.25rem;gap:6px;border-bottom:1px solid var(--border);}
+.tab-bar::-webkit-scrollbar{display:none;}
+.tab-item{font-family:'Barlow Condensed';font-size:12px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);padding:10px 12px;cursor:pointer;white-space:nowrap;border-bottom:2px solid transparent;}
+.tab-item.active{color:var(--gold-bright);border-bottom-color:var(--gold-bright);}
+.event-card{margin:0 1.25rem .75rem;background:var(--card);border-radius:14px;border:1px solid var(--border);overflow:hidden;}
+.event-bar{height:3px;background:var(--gold);}
+.event-bar.match{background:var(--mint);}
+.event-body{padding:.85rem 1rem;}
+.event-type{font-family:'Barlow Condensed';font-size:9px;letter-spacing:2.5px;text-transform:uppercase;color:var(--gold);margin-bottom:4px;}
+.event-type.match{color:var(--mint);}
+.event-name{font-size:14px;font-weight:600;margin-bottom:2px;}
+.event-when{font-size:11px;color:var(--muted);margin-bottom:.75rem;}
+.rsvp-row{display:flex;gap:8px;align-items:center;}
+.rsvp-yes{padding:7px 14px;background:rgba(200,146,42,.12);color:var(--gold-bright);border:1px solid rgba(200,146,42,.3);border-radius:6px;font-family:'Barlow Condensed';font-size:12px;font-weight:700;letter-spacing:1px;cursor:pointer;}
+.rsvp-yes.active{background:var(--gold);color:#0A0A08;border-color:var(--gold);}
+.rsvp-no{padding:7px 14px;background:transparent;color:var(--muted);border:1px solid var(--border);border-radius:6px;font-family:'Barlow Condensed';font-size:12px;cursor:pointer;}
+.rsvp-no.active{background:rgba(180,60,60,.12);color:#ef5350;border-color:rgba(239,83,80,.3);}
+.rsvp-count{font-size:10px;color:var(--muted);}
+
+/* SQUAD */
+.search-wrap{padding:0 1.25rem .75rem;}
+.search-input{width:100%;padding:9px 12px;background:var(--card);border:1px solid var(--border);border-radius:10px;color:var(--text);font-size:13px;font-family:'Barlow';outline:none;}
+.search-input::placeholder{color:var(--muted);}
+.squad-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:.5rem 1.25rem 1.5rem;}
+.player-card{background:var(--card);border-radius:14px;border:1px solid var(--border);overflow:hidden;cursor:pointer;}
+.player-img{height:88px;background:linear-gradient(135deg,#1a1608,#0e0e08);display:flex;align-items:center;justify-content:center;font-family:'Bebas Neue';font-size:30px;color:var(--gold-dim);position:relative;}
+.player-num{position:absolute;top:6px;right:8px;font-size:11px;color:rgba(200,146,42,.2);font-family:'Bebas Neue';}
+.player-info{padding:.6rem .75rem .75rem;}
+.player-name{font-size:13px;font-weight:600;margin-bottom:2px;}
+.player-pos{font-family:'Barlow Condensed';font-size:10px;color:var(--gold);letter-spacing:1.5px;text-transform:uppercase;}
+.player-age{font-size:10px;color:var(--muted);margin-top:2px;}
+
+/* STATS */
+.stat-row{margin:0 1.25rem .75rem;background:var(--card);border-radius:12px;border:1px solid var(--border);padding:.85rem 1rem;display:flex;align-items:center;gap:12px;}
+.stat-rank{font-family:'Bebas Neue';font-size:24px;color:var(--border);width:22px;}
+.stat-rank.gold{color:var(--gold-bright);}
+.stat-avatar{width:40px;height:40px;border-radius:50%;background:var(--card2);border:1.5px solid var(--border);display:flex;align-items:center;justify-content:center;font-family:'Bebas Neue';font-size:14px;color:var(--gold-dim);}
+.stat-info{flex:1;}
+.stat-name{font-size:13px;font-weight:500;}
+.stat-pos{font-size:10px;color:var(--muted);}
+.stat-val{font-family:'Bebas Neue';font-size:26px;color:var(--gold-bright);}
+.stat-label{font-family:'Barlow Condensed';font-size:9px;color:var(--muted);letter-spacing:1px;text-align:right;}
+.standing-wrap{margin:0 1.25rem 1rem;background:var(--card);border-radius:14px;border:1px solid var(--border);overflow:hidden;}
+.standing-tbl{width:100%;border-collapse:collapse;font-size:11px;}
+.standing-tbl th{color:var(--muted);font-family:'Barlow Condensed';font-weight:600;letter-spacing:1px;padding:8px;text-align:left;border-bottom:1px solid var(--border);background:var(--dark2);}
+.standing-tbl td{padding:7px 8px;border-bottom:1px solid rgba(255,255,255,.03);}
+.standing-tbl tr.pint{background:rgba(200,146,42,.08);}
+.pts{font-weight:700;color:var(--gold-bright);font-family:'Barlow Condensed';font-size:13px;}
+.pos-col{color:var(--muted);width:18px;}
+
+/* FOOTER */
+.app-footer{background:#060604;border-top:1px solid var(--border);padding:1.25rem 1.25rem 1rem;text-align:center;}
+.footer-crest{width:52px;height:52px;border-radius:50%;overflow:hidden;border:1.5px solid var(--gold-dim);margin:0 auto .75rem;}
+.footer-crest img{width:100%;height:100%;object-fit:cover;}
+.footer-name{font-family:'Bebas Neue';font-size:14px;color:var(--gold-dim);letter-spacing:3px;margin-bottom:3px;}
+.footer-sub{font-family:'Barlow Condensed';font-size:9px;color:var(--muted);letter-spacing:2px;margin-bottom:.75rem;}
+.socials{display:flex;gap:10px;justify-content:center;margin-bottom:.85rem;}
+.social-icon{width:34px;height:34px;background:var(--card);border:1px solid var(--border);border-radius:9px;display:flex;align-items:center;justify-content:center;cursor:pointer;}
+.footer-copy{font-size:9px;color:var(--muted);opacity:.45;font-family:'Barlow Condensed';letter-spacing:1px;}
+
+/* MODAL */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:200;flex-direction:column;align-items:center;justify-content:flex-end;}
+.modal-overlay.open{display:flex;}
+.modal-sheet{width:100%;max-width:480px;background:var(--card2);border-radius:24px 24px 0 0;padding:1.5rem 1.25rem;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 1.5rem);border-top:1px solid var(--border);}
+.modal-handle{width:40px;height:4px;background:var(--border);border-radius:2px;margin:0 auto 1.25rem;}
+.modal-stat-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:1rem;}
+.modal-stat{background:var(--dark);border-radius:10px;padding:.75rem;text-align:center;border:1px solid var(--border);}
+.modal-stat-val{font-family:'Bebas Neue';font-size:26px;color:var(--gold-bright);}
+.modal-stat-lbl{font-family:'Barlow Condensed';font-size:9px;color:var(--muted);letter-spacing:1px;}
+
+/* TOAST */
+.toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%) translateY(16px);background:var(--gold);color:#0A0A08;font-family:'Barlow Condensed';font-size:12px;font-weight:700;letter-spacing:1px;padding:8px 20px;border-radius:20px;opacity:0;transition:all .3s;pointer-events:none;white-space:nowrap;z-index:999;}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+/* NOTIFICATIONS */
+.notif-panel{display:none;position:fixed;top:0;right:0;bottom:0;width:85%;max-width:340px;background:var(--card2);border-left:1px solid var(--border);z-index:300;flex-direction:column;padding:1.5rem 1.25rem;overflow-y:auto;}
+.notif-panel.open{display:flex;}
+.notif-close{align-self:flex-end;font-family:'Barlow Condensed';font-size:12px;letter-spacing:1px;color:var(--muted);cursor:pointer;margin-bottom:1rem;}
+.notif-title{font-family:'Bebas Neue';font-size:20px;letter-spacing:2px;color:var(--mint);margin-bottom:1rem;}
+.notif-item{background:var(--card);border-radius:12px;border:1px solid var(--border);padding:.85rem 1rem;margin-bottom:.75rem;}
+.notif-item-title{font-size:13px;font-weight:600;margin-bottom:3px;}
+.notif-item-body{font-size:11px;color:var(--muted);line-height:1.5;}
+.notif-time{font-family:'Barlow Condensed';font-size:9px;color:var(--gold-dim);letter-spacing:1px;margin-top:4px;}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="app-header">
+  <div class="logo-wrap">
+    <div class="logo-img"><img src="logo.jpg" alt="PINT FC"></div>
+    <div>
+      <div class="logo-text">PINT FC</div>
+      <div class="logo-sub">Princeton Intl Football Club · Est. 2021</div>
+    </div>
+  </div>
+  <div class="notif-btn" onclick="toggleNotif()">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+      <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 0 1-3.46 0" stroke="#857C60" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <div class="notif-dot"></div>
+  </div>
+</div>
+
+<!-- SCROLL AREA -->
+<div class="scroll-area" id="scrollArea">
+
+<!-- HOME -->
+<div class="page active" id="page-home">
+  <div class="section-line"><div class="section-line-title">Season 2025</div><div class="section-line-bar"></div></div>
+  <div class="stats-strip">
+    <div class="strip-card"><div class="strip-val">10</div><div class="strip-lbl">Played</div></div>
+    <div class="strip-card"><div class="strip-val">6</div><div class="strip-lbl">Wins</div></div>
+    <div class="strip-card"><div class="strip-val">3</div><div class="strip-lbl">Draws</div></div>
+    <div class="strip-card"><div class="strip-val">21</div><div class="strip-lbl">Points</div></div>
+  </div>
+  <div class="section-line"><div class="section-line-title">Next Match</div><div class="section-line-bar"></div></div>
+  <div class="next-match">
+    <div class="match-header"><span class="match-label">League · Home</span><span class="match-date">Sat Apr 5 · 3:00 PM</span></div>
+    <div class="match-body">
+      <div class="match-team"><div class="team-crest"><img src="logo.jpg" alt="PINT FC"></div><div class="team-name">PINT FC</div></div>
+      <div class="vs-badge">VS</div>
+      <div class="match-team"><div class="team-crest-alt">RVS</div><div class="team-name">Riverside XI</div></div>
+    </div>
+    <div class="match-footer">
+      <button class="btn-attend" onclick="rsvpMatch(this,'attending')">✓ I'M PLAYING</button>
+      <button class="btn-miss" onclick="rsvpMatch(this,'missing')">Can't Make It</button>
+    </div>
+  </div>
+  <div class="section-line"><div class="section-line-title">Recent Results</div><div class="section-line-bar"></div></div>
+  <div class="result-card"><div><div class="result-teams">PINT FC vs Metro SC</div><div class="result-meta"><span class="badge-win">WIN</span><span class="meta-date">Mar 22</span></div></div><div class="result-score">3–1</div></div>
+  <div class="result-card"><div><div class="result-teams">PINT FC vs NJ Falcons</div><div class="result-meta"><span class="badge-draw">DRAW</span><span class="meta-date">Mar 15</span></div></div><div class="result-score">2–2</div></div>
+  <div class="result-card"><div><div class="result-teams">PINT FC vs Eastside FC</div><div class="result-meta"><span class="badge-win">WIN</span><span class="meta-date">Mar 8</span></div></div><div class="result-score">4–0</div></div>
+  <div class="section-line"><div class="section-line-title">Man of the Match</div><div class="section-line-bar"></div></div>
+  <div style="font-family:'Barlow Condensed';font-size:10px;color:var(--muted);padding:0 1.25rem;letter-spacing:1px;margin-bottom:.5rem;">VS METRO SC · MAR 22 · TAP TO VOTE</div>
+  <div class="motm-section">
+    <div class="motm-header">⚽ VOTE FOR YOUR MVP</div>
+    <div class="motm-players">
+      <div class="motm-player" onclick="voteMotm(this,'AL')"><div class="motm-avatar" id="motm-AL">AL<span class="motm-votes" id="v-AL">5</span></div><div class="motm-name">Alex L.</div></div>
+      <div class="motm-player" onclick="voteMotm(this,'MR')"><div class="motm-avatar" id="motm-MR">MR<span class="motm-votes" id="v-MR">3</span></div><div class="motm-name">Marcus R.</div></div>
+      <div class="motm-player" onclick="voteMotm(this,'JK')"><div class="motm-avatar" id="motm-JK">JK<span class="motm-votes" id="v-JK">2</span></div><div class="motm-name">Jamie K.</div></div>
+      <div class="motm-player" onclick="voteMotm(this,'SA')"><div class="motm-avatar" id="motm-SA">SA<span class="motm-votes" id="v-SA">1</span></div><div class="motm-name">Sam A.</div></div>
+      <div class="motm-player" onclick="voteMotm(this,'DP')"><div class="motm-avatar" id="motm-DP">DP<span class="motm-votes" id="v-DP">4</span></div><div class="motm-name">Dan P.</div></div>
+    </div>
+  </div>
+  <div class="app-footer">
+    <div class="footer-crest"><img src="logo.jpg" alt="PINT FC"></div>
+    <div class="footer-name">PRINCETON INTERNATIONAL FC</div>
+    <div class="footer-sub">Est. 2021 · Princeton, NJ</div>
+    <div style="font-size:16px;margin:6px 0;">🌹</div>
+    <div class="socials">
+      <div class="social-icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="#857C60"><path d="M23 3a10.9 10.9 0 0 1-3.14 1.53 4.48 4.48 0 0 0-7.86 3v1A10.66 10.66 0 0 1 3 4s-4 9 5 13a11.64 11.64 0 0 1-7 2c9 5 20 0 20-11.5a4.5 4.5 0 0 0-.08-.83A7.72 7.72 0 0 0 23 3z"/></svg></div>
+      <div class="social-icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#857C60" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg></div>
+      <div class="social-icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="#857C60"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg></div>
+      <div class="social-icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="#857C60"><path d="M22.54 6.42a2.78 2.78 0 0 0-1.95-1.96C18.88 4 12 4 12 4s-6.88 0-8.59.46a2.78 2.78 0 0 0-1.95 1.96A29 29 0 0 0 1 12a29 29 0 0 0 .46 5.58 2.78 2.78 0 0 0 1.95 1.95C5.12 20 12 20 12 20s6.88 0 8.59-.47a2.78 2.78 0 0 0 1.95-1.95A29 29 0 0 0 23 12a29 29 0 0 0-.46-5.58z"/><polygon fill="#161610" points="9.75 15.02 15.5 12 9.75 8.98 9.75 15.02"/></svg></div>
+    </div>
+    <div class="footer-copy">© 2025 PINT FC · All Rights Reserved</div>
+  </div>
+</div>
+
+<!-- SCHEDULE -->
+<div class="page" id="page-schedule">
+  <div class="tab-bar"><div class="tab-item active">Upcoming</div><div class="tab-item">Past</div></div>
+  <div class="section-line"><div class="section-line-title">April 2025</div><div class="section-line-bar"></div></div>
+  <div class="event-card"><div class="event-bar match"></div><div class="event-body"><div class="event-type match">Match · Home</div><div class="event-name">PINT FC vs Riverside XI</div><div class="event-when">Sat Apr 5 · 3:00 PM · Princeton Fields</div><div class="rsvp-row"><button class="rsvp-yes" onclick="rsvpBtn(this,'yes')">Going ✓</button><button class="rsvp-no" onclick="rsvpBtn(this,'no')">Can't Go</button><span class="rsvp-count">9 attending</span></div></div></div>
+  <div class="event-card"><div class="event-bar"></div><div class="event-body"><div class="event-type">Training</div><div class="event-name">Squad Training Session</div><div class="event-when">Tue Apr 8 · 7:00 PM · Princeton Fields</div><div class="rsvp-row"><button class="rsvp-yes" onclick="rsvpBtn(this,'yes')">Going ✓</button><button class="rsvp-no" onclick="rsvpBtn(this,'no')">Can't Go</button><span class="rsvp-count">6 attending</span></div></div></div>
+  <div class="event-card"><div class="event-bar match"></div><div class="event-body"><div class="event-type match">Match · Away</div><div class="event-name">PINT FC vs NJ Falcons</div><div class="event-when">Sat Apr 12 · 1:00 PM · Falcon Park</div><div class="rsvp-row"><button class="rsvp-yes" onclick="rsvpBtn(this,'yes')">Going ✓</button><button class="rsvp-no" onclick="rsvpBtn(this,'no')">Can't Go</button><span class="rsvp-count">7 attending</span></div></div></div>
+  <div class="event-card"><div class="event-bar"></div><div class="event-body"><div class="event-type">Training</div><div class="event-name">Tactical Session</div><div class="event-when">Wed Apr 16 · 7:00 PM · Princeton Fields</div><div class="rsvp-row"><button class="rsvp-yes" onclick="rsvpBtn(this,'yes')">Going ✓</button><button class="rsvp-no" onclick="rsvpBtn(this,'no')">Can't Go</button><span class="rsvp-count">5 attending</span></div></div></div>
+  <div class="event-card"><div class="event-bar match"></div><div class="event-body"><div class="event-type match">Match · Home</div><div class="event-name">PINT FC vs Downtown SC</div><div class="event-when">Sat Apr 19 · 4:00 PM · Princeton Fields</div><div class="rsvp-row"><button class="rsvp-yes" onclick="rsvpBtn(this,'yes')">Going ✓</button><button class="rsvp-no" onclick="rsvpBtn(this,'no')">Can't Go</button><span class="rsvp-count">4 attending</span></div></div></div>
+</div>
+
+<!-- SQUAD -->
+<div class="page" id="page-squad">
+  <div class="section-line"><div class="section-line-title">The Squad</div><div class="section-line-bar"></div></div>
+  <div class="search-wrap"><input class="search-input" type="text" placeholder="Search players..." oninput="filterPlayers(this.value)"></div>
+  <div class="squad-grid" id="squadGrid">
+    <div class="player-card" onclick="showPlayer('GK','James O.','Goalkeeper','24','🇺🇸','1',10,0,0)"><div class="player-img">JO<div class="player-num">#1</div></div><div class="player-info"><div class="player-name">James O.</div><div class="player-pos">GK</div><div class="player-age">Age 24 · 🇺🇸</div></div></div>
+    <div class="player-card" onclick="showPlayer('CB','Marcus R.','Centre Back','27','🇬🇧','4',9,1,2)"><div class="player-img" style="background:linear-gradient(135deg,#1a1408,#0e0c06)">MR<div class="player-num">#4</div></div><div class="player-info"><div class="player-name">Marcus R.</div><div class="player-pos">CB</div><div class="player-age">Age 27 · 🇬🇧</div></div></div>
+    <div class="player-card" onclick="showPlayer('CM','Alex L.','Midfielder','23','🇺🇸','8',10,8,7)"><div class="player-img" style="background:linear-gradient(135deg,#0e1a18,#080e0c)">AL<div class="player-num">#8</div></div><div class="player-info"><div class="player-name">Alex L.</div><div class="player-pos">CM</div><div class="player-age">Age 23 · 🇺🇸</div></div></div>
+    <div class="player-card" onclick="showPlayer('ST','Jamie K.','Striker','25','🇧🇷','9',10,12,3)"><div class="player-img" style="background:linear-gradient(135deg,#1a1208,#0e0a04)">JK<div class="player-num">#9</div></div><div class="player-info"><div class="player-name">Jamie K.</div><div class="player-pos">ST</div><div class="player-age">Age 25 · 🇧🇷</div></div></div>
+    <div class="player-card" onclick="showPlayer('RB','Sam A.','Right Back','22','🇳🇬','2',8,0,4)"><div class="player-img" style="background:linear-gradient(135deg,#14180e,#0a0e07)">SA<div class="player-num">#2</div></div><div class="player-info"><div class="player-name">Sam A.</div><div class="player-pos">RB</div><div class="player-age">Age 22 · 🇳🇬</div></div></div>
+    <div class="player-card" onclick="showPlayer('LW','Dan P.','Left Winger','26','🇫🇷','11',10,6,5)"><div class="player-img" style="background:linear-gradient(135deg,#1a0e08,#0e0704)">DP<div class="player-num">#11</div></div><div class="player-info"><div class="player-name">Dan P.</div><div class="player-pos">LW</div><div class="player-age">Age 26 · 🇫🇷</div></div></div>
+    <div class="player-card" onclick="showPlayer('AM','Ryo T.','Attacking Mid','21','🇯🇵','10',9,4,9)"><div class="player-img">RT<div class="player-num">#10</div></div><div class="player-info"><div class="player-name">Ryo T.</div><div class="player-pos">AM</div><div class="player-age">Age 21 · 🇯🇵</div></div></div>
+    <div class="player-card" onclick="showPlayer('DM','Carlos V.','Def. Mid','29','🇧🇷','6',10,1,3)"><div class="player-img" style="background:linear-gradient(135deg,#121808,#080e04)">CV<div class="player-num">#6</div></div><div class="player-info"><div class="player-name">Carlos V.</div><div class="player-pos">DM</div><div class="player-age">Age 29 · 🇧🇷</div></div></div>
+  </div>
+</div>
+
+<!-- STATS -->
+<div class="page" id="page-stats">
+  <div class="tab-bar">
+    <div class="tab-item active" onclick="switchStatTab(this,'goals')">Goals</div>
+    <div class="tab-item" onclick="switchStatTab(this,'assists')">Assists</div>
+    <div class="tab-item" onclick="switchStatTab(this,'table')">League</div>
+  </div>
+  <div id="stat-goals">
+    <div class="section-line"><div class="section-line-title">Top Scorers</div><div class="section-line-bar"></div></div>
+    <div class="stat-row"><div class="stat-rank gold">1</div><div class="stat-avatar">JK</div><div class="stat-info"><div class="stat-name">Jamie K.</div><div class="stat-pos">Striker</div></div><div><div class="stat-val">12</div><div class="stat-label">GOALS</div></div></div>
+    <div class="stat-row"><div class="stat-rank">2</div><div class="stat-avatar">AL</div><div class="stat-info"><div class="stat-name">Alex L.</div><div class="stat-pos">Midfielder</div></div><div><div class="stat-val">8</div><div class="stat-label">GOALS</div></div></div>
+    <div class="stat-row"><div class="stat-rank">3</div><div class="stat-avatar">DP</div><div class="stat-info"><div class="stat-name">Dan P.</div><div class="stat-pos">Left Winger</div></div><div><div class="stat-val">6</div><div class="stat-label">GOALS</div></div></div>
+    <div class="stat-row"><div class="stat-rank">4</div><div class="stat-avatar">RT</div><div class="stat-info"><div class="stat-name">Ryo T.</div><div class="stat-pos">Att. Mid</div></div><div><div class="stat-val">4</div><div class="stat-label">GOALS</div></div></div>
+  </div>
+  <div id="stat-assists" style="display:none">
+    <div class="section-line"><div class="section-line-title">Top Assists</div><div class="section-line-bar"></div></div>
+    <div class="stat-row"><div class="stat-rank gold">1</div><div class="stat-avatar">RT</div><div class="stat-info"><div class="stat-name">Ryo T.</div><div class="stat-pos">Att. Mid</div></div><div><div class="stat-val">9</div><div class="stat-label">ASSISTS</div></div></div>
+    <div class="stat-row"><div class="stat-rank">2</div><div class="stat-avatar">AL</div><div class="stat-info"><div class="stat-name">Alex L.</div><div class="stat-pos">Midfielder</div></div><div><div class="stat-val">7</div><div class="stat-label">ASSISTS</div></div></div>
+    <div class="stat-row"><div class="stat-rank">3</div><div class="stat-avatar">DP</div><div class="stat-info"><div class="stat-name">Dan P.</div><div class="stat-pos">Left Winger</div></div><div><div class="stat-val">5</div><div class="stat-label">ASSISTS</div></div></div>
+    <div class="stat-row"><div class="stat-rank">4</div><div class="stat-avatar">SA</div><div class="stat-info"><div class="stat-name">Sam A.</div><div class="stat-pos">Right Back</div></div><div><div class="stat-val">4</div><div class="stat-label">ASSISTS</div></div></div>
+  </div>
+  <div id="stat-table" style="display:none">
+    <div class="section-line"><div class="section-line-title">League Table</div><div class="section-line-bar"></div></div>
+    <div class="standing-wrap">
+      <table class="standing-tbl">
+        <thead><tr><th>#</th><th>Club</th><th>P</th><th>W</th><th>D</th><th>L</th><th>Pts</th></tr></thead>
+        <tbody>
+          <tr><td class="pos-col">1</td><td>Metro SC</td><td>10</td><td>7</td><td>2</td><td>1</td><td class="pts">23</td></tr>
+          <tr class="pint"><td class="pos-col" style="color:var(--gold-bright);font-weight:700">2</td><td style="color:var(--gold-bright);font-weight:600">PINT FC 🐯</td><td>10</td><td>6</td><td>3</td><td>1</td><td class="pts">21</td></tr>
+          <tr><td class="pos-col">3</td><td>NJ Falcons</td><td>10</td><td>5</td><td>3</td><td>2</td><td class="pts">18</td></tr>
+          <tr><td class="pos-col">4</td><td>Riverside XI</td><td>10</td><td>4</td><td>2</td><td>4</td><td class="pts">14</td></tr>
+          <tr><td class="pos-col">5</td><td>Eastside FC</td><td>10</td><td>2</td><td>3</td><td>5</td><td class="pts">9</td></tr>
+          <tr><td class="pos-col">6</td><td>Downtown SC</td><td>10</td><td>1</td><td>1</td><td>8</td><td class="pts">4</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+</div><!-- end scroll area -->
+
+<!-- BOTTOM NAV -->
+<div class="bottom-nav">
+  <div class="nav-item active" onclick="switchPage('home',this)">
+    <div class="nav-icon"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M3 9L12 2L21 9V20A1 1 0 0 1 20 21H15V15H9V21H4A1 1 0 0 1 3 20V9Z" fill="#C8922A"/></svg></div>
+    <div class="nav-label" style="color:var(--gold-bright)">Home</div>
+  </div>
+  <div class="nav-item" onclick="switchPage('schedule',this)">
+    <div class="nav-icon"><svg width="20" height="20" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" fill="#857C60"/><path d="M16 2v4M8 2v4M3 10h18" stroke="#0A0A08" stroke-width="1.5"/><rect x="7" y="13" width="3" height="3" rx="0.5" fill="#0A0A08"/><rect x="13" y="13" width="3" height="3" rx="0.5" fill="#0A0A08"/></svg></div>
+    <div class="nav-label">Schedule</div>
+  </div>
+  <div class="nav-item" onclick="switchPage('squad',this)">
+    <div class="nav-icon"><svg width="20" height="20" viewBox="0 0 24 24"><circle cx="9" cy="7" r="4" fill="#857C60"/><path d="M2 21v-1a7 7 0 0 1 7-7" stroke="#857C60" stroke-width="1.5" stroke-linecap="round"/><circle cx="17" cy="9" r="3" fill="#857C60"/><path d="M14 21v-1a5 5 0 0 1 6 0v1" stroke="#857C60" stroke-width="1.5" stroke-linecap="round"/></svg></div>
+    <div class="nav-label">Squad</div>
+  </div>
+  <div class="nav-item" onclick="switchPage('stats',this)">
+    <div class="nav-icon"><svg width="20" height="20" viewBox="0 0 24 24"><rect x="4" y="14" width="4" height="7" rx="1" fill="#857C60"/><rect x="10" y="9" width="4" height="12" rx="1" fill="#857C60"/><rect x="16" y="4" width="4" height="17" rx="1" fill="#857C60"/></svg></div>
+    <div class="nav-label">Stats</div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- PLAYER MODAL -->
+<div class="modal-overlay" id="playerModal" onclick="closeModalOutside(event)">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div style="display:flex;align-items:center;gap:14px;margin-bottom:1rem;">
+      <div id="modalAvatar" style="width:66px;height:66px;border-radius:50%;background:linear-gradient(135deg,#1a1608,#0e0c06);border:2px solid var(--gold);display:flex;align-items:center;justify-content:center;font-family:'Bebas Neue';font-size:22px;color:var(--gold-bright);flex-shrink:0;"></div>
+      <div><div id="modalName" style="font-size:18px;font-weight:600;"></div><div id="modalPos" style="font-family:'Barlow Condensed';font-size:10px;color:var(--gold);letter-spacing:1.5px;text-transform:uppercase;margin-top:2px;"></div><div id="modalMeta" style="font-size:11px;color:var(--muted);margin-top:3px;"></div></div>
+    </div>
+    <div class="modal-stat-grid">
+      <div class="modal-stat"><div class="modal-stat-val" id="modalApps">10</div><div class="modal-stat-lbl">APPS</div></div>
+      <div class="modal-stat"><div class="modal-stat-val" id="modalGoals">8</div><div class="modal-stat-lbl">GOALS</div></div>
+      <div class="modal-stat"><div class="modal-stat-val" id="modalAssists">7</div><div class="modal-stat-lbl">ASSISTS</div></div>
+    </div>
+    <button onclick="closeModal()" style="width:100%;padding:12px;background:transparent;border:1px solid var(--border);border-radius:12px;color:var(--muted);font-family:'Barlow Condensed';font-size:13px;letter-spacing:1px;cursor:pointer;">CLOSE</button>
+  </div>
+</div>
+
+<!-- NOTIFICATIONS PANEL -->
+<div class="notif-panel" id="notifPanel">
+  <div class="notif-close" onclick="toggleNotif()">✕ CLOSE</div>
+  <div class="notif-title">Notifications</div>
+  <div class="notif-item"><div class="notif-item-title">⚽ Match Reminder</div><div class="notif-item-body">PINT FC vs Riverside XI — tomorrow at 3:00 PM at Princeton Fields</div><div class="notif-time">2 HOURS AGO</div></div>
+  <div class="notif-item"><div class="notif-item-title">📋 Training Confirmed</div><div class="notif-item-body">Tactical session this Wednesday 7PM. 5 players confirmed so far.</div><div class="notif-time">YESTERDAY</div></div>
+  <div class="notif-item"><div class="notif-item-title">🏆 Result Posted</div><div class="notif-item-body">Great win lads! PINT FC 3–1 Metro SC. Vote for Man of the Match!</div><div class="notif-time">MAR 22</div></div>
+  <div class="notif-item"><div class="notif-item-title">📅 Schedule Updated</div><div class="notif-item-body">New match added: PINT FC vs Downtown SC on Apr 19.</div><div class="notif-time">MAR 20</div></div>
+</div>
+
+<script>
+function switchPage(name,el){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n=>{n.classList.remove('active');n.querySelector('.nav-label').style.color='';});
+  el.classList.add('active');
+  el.querySelector('.nav-label').style.color='var(--gold-bright)';
+  document.getElementById('scrollArea').scrollTop=0;
+}
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2400);
+}
+let motmVoted=null;
+const motmVotes={AL:5,MR:3,JK:2,SA:1,DP:4};
+function voteMotm(el,id){
+  if(motmVoted===id)return;
+  if(motmVoted){motmVotes[motmVoted]--;document.getElementById('v-'+motmVoted).textContent=motmVotes[motmVoted];document.getElementById('motm-'+motmVoted).classList.remove('voted');}
+  motmVoted=id;motmVotes[id]++;
+  document.getElementById('v-'+id).textContent=motmVotes[id];
+  document.getElementById('motm-'+id).classList.add('voted');
+  showToast('VOTE CAST! ⚽');
+}
+function rsvpMatch(btn,type){
+  const p=btn.parentElement;
+  if(type==='attending'){btn.style.background='var(--gold-bright)';p.querySelector('.btn-miss').style.opacity='.4';showToast("YOU'RE IN! SEE YOU ON THE PITCH 🐯");}
+  else{btn.style.color='#ef5350';p.querySelector('.btn-attend').style.opacity='.4';showToast('MARKED AS UNAVAILABLE');}
+}
+function rsvpBtn(btn,type){
+  const row=btn.parentElement;
+  row.querySelectorAll('.rsvp-yes,.rsvp-no').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  showToast(type==='yes'?'RSVP CONFIRMED ✓':'MARKED UNAVAILABLE');
+}
+function switchStatTab(el,tab){
+  document.querySelectorAll('#page-stats .tab-item').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  ['goals','assists','table'].forEach(t=>{const e=document.getElementById('stat-'+t);if(e)e.style.display=t===tab?'block':'none';});
+}
+function showPlayer(pos,name,fullPos,age,flag,num,apps,goals,assists){
+  const initials=name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+  document.getElementById('modalAvatar').textContent=initials;
+  document.getElementById('modalName').textContent=name+' '+flag;
+  document.getElementById('modalPos').textContent=fullPos+' · #'+num;
+  document.getElementById('modalMeta').textContent='Age '+age+' · Princeton International FC';
+  document.getElementById('modalApps').textContent=apps;
+  document.getElementById('modalGoals').textContent=goals;
+  document.getElementById('modalAssists').textContent=assists;
+  document.getElementById('playerModal').classList.add('open');
+}
+function closeModal(){document.getElementById('playerModal').classList.remove('open');}
+function closeModalOutside(e){if(e.target===document.getElementById('playerModal'))closeModal();}
+function filterPlayers(val){
+  document.querySelectorAll('#squadGrid .player-card').forEach(c=>{
+    const n=c.querySelector('.player-name').textContent.toLowerCase();
+    const p=c.querySelector('.player-pos').textContent.toLowerCase();
+    c.style.display=(n.includes(val.toLowerCase())||p.includes(val.toLowerCase()))?'':'none';
+  });
+}
+function toggleNotif(){document.getElementById('notifPanel').classList.toggle('open');}
+</script>
+</body>
+</html>
